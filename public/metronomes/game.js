@@ -356,6 +356,14 @@
     }
     var g = round.synced || p >= 97 ? 1 : 0;
     fx.gold += (g - fx.gold) * 0.08;
+    tryHintCheck(t);
+  }
+  // 29 Nov 2026: "Weights off" was finished by only 28% of players; after 20 s still stuck, one line says what to press
+  var tryEl = null;
+  function tryHintCheck(t) {
+    if (!tryEl) tryEl = $('tryHint'); if (!tryEl) return;
+    var on = !!(challenge && challenge.id === 'weights' && started && fx.weightsOn && !round.synced && t - round.t0 >= 20);
+    if (tryEl.hidden === on) { tryEl.hidden = !on; }
   }
   function clip(s, n) { var a = Array.from(s); return a.length > n ? a.slice(0, n - 1).join('').trim() + '…' : s; }
   function fmt(s) { return (Math.max(0, s)).toFixed(1); }

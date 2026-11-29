@@ -217,6 +217,10 @@
      ORDER_V1 = the 24-level order before 15 Nov 2026 (used to move old saves to the new positions). */
   var ORDER_V1 = [0, 1, 2, 3, 4, 6, 7, 5, 8, 14, 9, 10, 16, 13, 17, 11, 19, 20, 15, 21, 23, 12, 18, 22];
   var ORDER = [0, 1, 2, 3, 25, 4, 6, 24, 7, 5, 8, 30, 14, 9, 27, 10, 16, 26, 13, 28, 17, 31, 11, 19, 29, 20, 15, 32, 21, 33, 23, 12, 34, 18, 22, 35];
+  /* 29 Nov 2026: one-line tip shown after a miss (levels 6 and 8 lost 18-27% of players) */
+  levels[4].stars = [2, 4, 5];  /* Tap to turn (level 6): first star 3 -> 2 balls */
+  levels[4].missTip = 'Missed? Tap the gate until it stands upright under the ball, and the wall above the lava.';
+  levels[24].missTip = 'Missed? Tilt the wall so the ball bounces off it the way light hits a mirror.';
   var base = levels;
   levels = ORDER.map(function (i) { return base[i]; });
 

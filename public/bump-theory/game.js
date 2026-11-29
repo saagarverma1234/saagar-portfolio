@@ -205,6 +205,7 @@
     hideAll(); $('bHint').hidden = false; $('bHint').classList.remove('on'); setNav(true);
     $('ttl').innerHTML = G.daily ? '<small>DAILY · ' + dayLabel(G.L.day) + '</small><span>' + esc(G.L.name) + '</span>' : '<small>LEVEL ' + (i + 1) + '</small><span>' + esc(G.L.name) + '</span>';
     showTip(G.daily ? 'Daily challenge: the same puzzle for everyone today. ' + G.L.tip : i === 0 ? 'Drag x2 under the ball, then tap DROP' : G.L.tip);
+    if (!G.daily && G.L.missTip && (fails[i] || 0) >= 1) showTip(G.L.missTip);  /* 29 Nov: one-line tip after the first miss */
     if (!G.daily && (fails[i] || 0) >= stuckAt(i)) { G.hint = true; $('bHint').classList.add('on'); }
     buildTray(); updateHud(true);
     try { history.replaceState(null, '', G.daily ? '?daily' : '?level=' + (i + 1)); } catch (e) { /* file:// etc. */ }
@@ -340,6 +341,7 @@
     G.sim = null; G.phase = 'edit'; $('result').hidden = true; $('tray').style.visibility = '';
     G.allItemsReset();
     refreshTray(); updateHud(true);
+    if (G.mode === 'level' && !G.daily && G.L && G.L.missTip && (fails[G.li] || 0) >= 1) showTip(G.L.missTip);
   }
   G.allItemsReset = function () { allItems().forEach(function (it) { it.flash = 0; it.hits = 0; S.pose(it, 0); }); };
 
