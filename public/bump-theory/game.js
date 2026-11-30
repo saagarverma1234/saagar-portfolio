@@ -372,6 +372,7 @@
       $('nextLab').textContent = G.nextAct === 'play' ? 'Play levels' : canNext ? 'Next level' : got > 0 ? 'All levels' : stuck ? 'Show me a hint' : 'Try again';
       $('bNext').querySelector('svg').style.display = G.nextAct === 'retry' || G.nextAct === 'hint' ? 'none' : '';
       $('bRetry').querySelector('span').textContent = G.nextAct === 'hint' ? 'Try again' : G.nextAct === 'retry' ? 'Hint' : 'Retry';
+      $('rcard').classList.toggle('nextwin', got > 0 && G.nextAct === 'next');
       $('bShare').hidden = got === 0; $('rcard').classList.toggle('lost', got === 0);
       if (got > 0 && navigator.share) prepCard();
       // past the tutorial, a win points at today's daily (the menu link alone was barely found: 15 Nov)
