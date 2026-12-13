@@ -221,6 +221,8 @@
   levels[4].stars = [2, 4, 5];  /* Tap to turn (level 6): first star 3 -> 2 balls */
   levels[4].missTip = 'Missed? Tap the gate until it stands upright under the ball, and the wall above the lava.';
   levels[24].missTip = 'Missed? Tilt the wall so the ball bounces off it the way light hits a mirror.';
+  /* 13 Dec 2026: Lava maze (level 26) was won in only 24% of finishes. Simulated: without a wall after the ramp every run scores 0, so a lower star would not help; the tip names the missing piece. */
+  levels[20].missTip = 'Missed? Tilt a wall like / past the ramp to bounce the ball back left.';
   var base = levels;
   levels = ORDER.map(function (i) { return base[i]; });
 
