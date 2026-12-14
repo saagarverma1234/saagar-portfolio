@@ -825,19 +825,21 @@
     var sol = G.L.sol && G.L.sol[0]; if (!sol) return;
     var tx = sol.x, ty = sol.y, t = G.clock;
     c.save();
-    c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 3; c.setLineDash([3, 14]); c.lineDashOffset = -t * 40;
-    c.beginPath(); c.moveTo(dp.x, dp.y + 24); c.lineTo(tx, ty - 30); c.stroke(); c.setLineDash([]);
+    if (G.li === 0) {
+      c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 3; c.setLineDash([3, 14]); c.lineDashOffset = -t * 40;
+      c.beginPath(); c.moveTo(dp.x, dp.y + 24); c.lineTo(tx, ty - 30); c.stroke(); c.setLineDash([]);
+    }
     var tg = S.makeItem(sol, false); S.pose(tg, 0);
     drawItem(c, tg, true, 0.7 + 0.3 * Math.sin(t * 4));
     // finger loop: 0-0.25 rest at tray, 0.25-0.75 move, 0.75-1 hold + fade
-    var chip = $('inv').querySelector('.chip[data-t]');
+    var chip = $('inv').querySelector('.chip[data-t="' + sol.t + '"]' + (sol.n ? '[data-n="' + sol.n + '"]' : ''));
     if (chip) {
       var cr = chip.getBoundingClientRect(), p0 = toWorld(cr.left + cr.width / 2, cr.top + cr.height / 2);
       var ph = (t / 2.4) % 1, m = ph < 0.2 ? 0 : ph > 0.75 ? 1 : (ph - 0.2) / 0.55;
       m = m < 0.5 ? 2 * m * m : 1 - Math.pow(-2 * m + 2, 2) / 2;
       var fx = p0.x + (tx - p0.x) * m, fy = p0.y + (ty - p0.y) * m;
       var al = ph > 0.85 ? 1 - (ph - 0.85) / 0.15 : ph < 0.08 ? ph / 0.08 : 1;
-      var gh = S.makeItem({ t: 'gate', n: sol.n, x: fx, y: fy, a: 0 }, false); S.pose(gh, 0); drawItem(c, gh, true, al * 1.6);
+      var gh = S.makeItem({ t: sol.t, n: sol.n, w: sol.w, len: sol.len, r: sol.r, x: fx, y: fy, a: 0 }, false); S.pose(gh, 0); drawItem(c, gh, true, al * 1.6);
       c.globalAlpha = al; var fr = 20 / view.s;
       c.shadowColor = 'rgba(255,255,255,.8)'; c.shadowBlur = 16;
       c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.arc(fx + 8, fy + 30 + fr * 0.4, fr, 0, 7); c.fill();
@@ -907,7 +909,8 @@
       var pulse = 1 + 0.08 * Math.sin(G.clock * 5);
       c.shadowColor = '#fff'; c.shadowBlur = 18; c.fillStyle = '#fff'; c.beginPath(); c.arc(dp.x, dp.y, R * 1.35 * pulse, 0, 7); c.fill(); c.shadowBlur = 0;
     }
-    if (G.mode === 'level' && G.li === 0 && G.phase === 'edit' && !G.placed.length && !(drag && drag.moved)) drawCoach(c, dp);
+    /* 14 Dec: levels 5-12 show where the first piece goes too (half of the players who quit there never made one drop) */
+    if (G.mode === 'level' && !G.daily && !G.hint && (G.li === 0 || (G.li >= 4 && G.li <= 11 && !starsOf(G.li))) && G.phase === 'edit' && !G.placed.length && !(drag && drag.moved)) drawCoach(c, dp);
     // bursts
     for (var b = G.bursts.length - 1; b >= 0; b--) {
       var u = G.bursts[b]; u.t += 1 / 60;

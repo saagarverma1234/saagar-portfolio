@@ -429,7 +429,7 @@
       if (flipLimit()) syncButtons();
     }
   }
-  var dailyDoneSent = {};
+  var dailyDoneSent = {}, nextCh = null;
   function onSynced() {
     var flips = sim.flips - round.flips0, n = activeCount(), t = round.time;
     var big = 'Synced in ' + fmt(t) + ' s!', sub = n + ' metronomes in step', note = '', small = 'image + link';
@@ -473,6 +473,10 @@
     $('bannerBig').textContent = big; $('bannerSub').textContent = sub;
     $('bannerNote').textContent = note; $('bannerNote').hidden = !note;
     $('bShareSub').textContent = small;
+    /* 14 Dec: 49% left right after a sync. The card now offers the next challenge first (not on a friend's shared level). */
+    nextCh = spec && spec.kind !== 'daily' ? null : CH.filter(function (c) { return c !== challenge && !store('c2o-best-' + c.id); })[0] || null;
+    $('bNextCh').hidden = !nextCh; $('bShare').classList.toggle('gold', !nextCh);
+    if (nextCh) $('bNextChT').textContent = nextCh.name;
     var sh = meaningful && !!saveCode && saveCode.hintDue();
     $('bBSave').hidden = !sh; if (sh) saveCode.hintShown();
     $('banner').classList.add('show');
@@ -613,6 +617,7 @@
     b.addEventListener('click', function () { if (muted) setMuted(false); initAudio(); setMusic(b.dataset.sound === 'music'); T('control', { c: 'sound', v: b.dataset.sound }); });
   });
   $('mute').addEventListener('click', function () { setMuted(!muted); T('mute', { on: muted ? 1 : 0 }); });
+  on('bNextCh', function () { if (!nextCh) return; var c = nextCh; setChallenge(c); T('challenge_start', { ch: c.id, src: 'next' }); });
   on('bAgain', function () { T('control', { c: 'again' }); newSim(!!spec); });
   $('bClose').addEventListener('click', function () { hideBanner(); });
   on('bShare', function () { openCard(); });
