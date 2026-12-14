@@ -302,6 +302,37 @@
     var g = AC.createGain(); g.gain.value = gain; s.connect(g); g.connect(master);
     s.start(Math.max(AC.currentTime, when));
   }
+  /* 14 Dec (player: "I want the metronomes to make music"): every metronome has its own note. Apart = scattered notes,
+     in step = whole chords that move through a 4-chord song. */
+  var music = store('c2o-music') === '1', CHORDS = [[0, 4, 7, 12, 16], [-5, 2, 7, 11, 14], [-3, 4, 9, 12, 16], [-7, 5, 9, 12, 17]], beat = 0, lastNote = 0, lastChord = -1;
+  function pluck(semi, when, gain, dur) {
+    if (!AC || muted || AC.state !== 'running') return;
+    var t = Math.max(AC.currentTime, when), f = 261.63 * Math.pow(2, semi / 12), g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(master);
+    [[1, 'triangle', 1], [2, 'sine', 0.35]].forEach(function (p) {
+      var o = AC.createOscillator(), og = AC.createGain(); o.type = p[1]; o.frequency.value = f * p[0]; og.gain.value = p[2];
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + 0.03);
+    });
+  }
+  function musicTick(i, cnt, share, when) {
+    var ch = CHORDS[(beat >> 3) % 4];
+    if (share >= 0.6 && cnt >= 2) {                 // together: one chord per swing, a bass note every 4th
+      if (when - lastChord < 0.12) return;
+      lastChord = when; pluck(ch[0] - 12, when, beat % 4 ? 0.1 : 0.24, 0.5);
+      pluck(ch[1 + beat % 4], when, 0.17, 0.42); pluck(ch[1 + (beat + 2) % 4], when, 0.1, 0.36);
+      if (beat % 8 === 0) pluck(ch[2] + 12, when + 0.02, 0.09, 0.8);
+      beat++; return;
+    }
+    if (when - lastNote < 0.062) return;            // apart: one scattered note at a time
+    lastNote = when; pluck(ch[i % 5] + 12 * (Math.floor(i / 5) % 2), when, Math.min(0.15, 0.06 + 0.012 * cnt), 0.26);
+    if (when - lastChord > 4 && Math.floor(when * 2) % 16 === 0) beat = (beat + 8) & ~7;
+  }
+  function setMusic(on) {
+    music = on; store('c2o-music', on ? '1' : '0');
+    var bs = document.querySelectorAll('[data-sound]');
+    for (var k = 0; k < bs.length; k++) { var y = (bs[k].dataset.sound === 'music') === on; bs[k].classList.toggle('on', y); bs[k].setAttribute('aria-pressed', y ? 'true' : 'false'); }
+  }
   var BIN = 0.008;
   function flushTicks() {
     var tk = sim.ticks; if (!tk.length) return 0;
@@ -311,13 +342,14 @@
       for (var k = 0; k < tk.length; k++) {
         var e = tk[k];
         if (e.i === BIG) { play(BUF.big, base + (e.t - now), 0.55, 1); continue; }
-        var key = Math.floor(e.t / BIN), bnn = bins[key] || (bins[key] = { c: 0, d: 0, t: e.t });
+        var key = Math.floor(e.t / BIN), bnn = bins[key] || (bins[key] = { c: 0, d: 0, t: e.t, i: e.i });
         bnn.c++; bnn.d += e.dir;
       }
       var act = 0; for (var i = 0; i < 100; i++) act += sim.active[i];
       for (var kk in bins) {
         var q = bins[kk];
-        play(q.d >= 0 ? BUF.tick : BUF.tock, base + (q.t - now), 0.055 * Math.pow(q.c, 0.62), 0.97 + Math.random() * 0.06);
+        if (music) musicTick(q.i, q.c, q.c / Math.max(2, act), base + (q.t - now));
+        play(q.d >= 0 ? BUF.tick : BUF.tock, base + (q.t - now), (music ? 0.012 : 0.055) * Math.pow(q.c, 0.62), 0.97 + Math.random() * 0.06);
         if (q.c >= Math.max(2, act * 0.6)) unified = 1;
       }
     } else {
@@ -577,6 +609,9 @@
   });
   $('sN').addEventListener('change', function () { T('control', { c: 'count', v: setup.N }); });
   $('sB').addEventListener('change', function () { T('control', { c: 'speed', v: setup.bpm }); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sound]'), function (b) {
+    b.addEventListener('click', function () { if (muted) setMuted(false); initAudio(); setMusic(b.dataset.sound === 'music'); T('control', { c: 'sound', v: b.dataset.sound }); });
+  });
   $('mute').addEventListener('click', function () { setMuted(!muted); T('mute', { on: muted ? 1 : 0 }); });
   on('bAgain', function () { T('control', { c: 'again' }); newSim(!!spec); });
   $('bClose').addEventListener('click', function () { hideBanner(); });
@@ -1058,7 +1093,7 @@
     newSim(false); renderChips(); showStart('home');
     if (lcode) { url(location.pathname); setTimeout(function () { toast('That level link is broken, so here is free play'); }, 400); }
   }
-  setMuted(muted);
+  setMuted(muted); setMusic(music);
   setInterval(function () { if (!document.hidden) { renderDailyBits(); } }, 30000);
   if (OG) {                       // share image: a frame part-way from chaos to order
     setup.seed = 3; newSim(true); for (var k = 0; k < 60 * 6; k++) { sim.step(H_STEP, SUB); sim.sample(); }

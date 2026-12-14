@@ -81,6 +81,12 @@ header.top .ttl span { max-width: 100%; overflow: hidden; text-overflow: ellipsi
 .tray { flex: 0 0 auto; width: 100%; max-width: 560px; align-self: center; display: flex; align-items: center; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: #000; touch-action: none; }
 .inv { flex: 1; min-width: 0; height: 60px; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 6px; border-radius: 16px; background: #0c0d13; border: 1px solid #1f2029; }
 .inv::-webkit-scrollbar { display: none; }
+/* sandbox tray: swipe sideways to see every piece, pull a piece up to pick it up */
+.inv.scroll, .inv.scroll .chip { touch-action: pan-x; }
+.inv.scroll { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.inv.moreR { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); }
+.inv.moreL { -webkit-mask-image: linear-gradient(90deg, transparent, #000 34px); mask-image: linear-gradient(90deg, transparent, #000 34px); }
+.inv.moreL.moreR { -webkit-mask-image: linear-gradient(90deg, transparent, #000 34px calc(100% - 34px), transparent); mask-image: linear-gradient(90deg, transparent, #000 34px calc(100% - 34px), transparent); }
 .inv > :first-child { margin-left: auto; }
 .inv > :last-child { margin-right: auto; }
 .chip { position: relative; flex: 0 0 auto; width: 60px; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); cursor: grab;
@@ -379,7 +385,7 @@ footer nav.site a { color: var(--muted); }
     <p>The <strong>Daily challenge</strong> is one puzzle a day, the same for everyone (it changes at midnight UTC). It is a level from the game, flipped left to right, with its own targets. Beat it on back-to-back days to build a streak, then share your score card.</p>
 
     <h3>Sandbox and Recycle</h3>
-    <p>Sandbox mode gives you unlimited x2, x3, x5 and x10 gates, walls, bumpers and pegs (up to 40 pieces). With <strong>Recycle</strong> on, balls that fall out of the bottom come back in at the top with their gate memory cleared, so they can multiply again. That turns the board into an exponential machine: a single x2 gate doubles the count on every loop, and ten loops is 2<sup>10</sup> = 1,024.</p>
+    <p>Sandbox mode gives you unlimited x2, x3, x5 and x10 gates, mega gates (x25, x100, x1K, x1M and x1T), walls, bumpers and pegs (up to 40 pieces). Swipe the tray sideways to see every piece. With <strong>Recycle</strong> on, balls that fall out of the bottom come back in at the top with their gate memory cleared, so they can multiply again. That turns the board into an exponential machine: a single x2 gate doubles the count on every loop, and ten loops is 2<sup>10</sup> = 1,024.</p>
 
     <h3>FAQ</h3>
     <p><strong>Is the counter real when the screen can't show that many balls?</strong> Yes. Your device draws up to about 20,000 balls (fewer on slower phones). Past that, a ball that splits keeps the extra balls as a hidden weight instead of drawing them, so one drawn ball can stand for many. The counter always equals 1 ball times every split, minus lava losses.</p>
@@ -411,10 +417,10 @@ footer nav.site a { color: var(--muted); }
   <button class="btn" id="mClose">Close</button>
 </div>
 <div class="toast" id="toast"></div>
-<script src="sim.js?v=3"></script>
+<script src="sim.js?v=12"></script>
 <script src="levels.js?v=10"></script>
 <script src="/game-save.v1.js?v=1"></script>
-<script src="game.js?v=10"></script>
+<script src="game.js?v=12"></script>
 <script src="/game-feedback.js?v=1" defer></script>
 <script src="/game-more.js?v=1" defer></script>
 <script src="/game-stats.v1.js?v=5" data-game="bump-theory" defer></script>

@@ -152,6 +152,7 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
 input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--gold); border: 3px solid #1a1406; }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .seg .btn { min-height: 46px; font-size: 14px; padding: 0 6px; }
+.seg.two { grid-template-columns: repeat(2, 1fr); margin-top: 8px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { flex: 0 0 auto; border: 1px solid var(--line); background: var(--panel2); border-radius: 999px; min-height: 44px; padding: 0 15px; font-size: 14px; cursor: pointer; }
@@ -558,6 +559,10 @@ body.og .timer { display: none; }
           <button class="btn" data-start="tie2">2 teams</button>
           <button class="btn" data-start="tie3">3 teams</button>
         </div>
+        <div class="seg two" role="group" aria-label="Sound">
+          <button class="btn on" type="button" data-sound="clicks">Clicks</button>
+          <button class="btn" type="button" data-sound="music">Music</button>
+        </div>
         <div class="row2"><button class="btn" id="reset" aria-keyshortcuts="R">Reset</button><button class="btn" id="rand">Randomise</button></div>
       </div>
     </div>
@@ -690,7 +695,7 @@ body.og .timer { display: none; }
 <script src="engine.js?v=2"></script>
 <script src="levels.js?v=2"></script>
 <script src="/game-save.v1.js?v=1"></script>
-<script src="game.js?v=8"></script>
+<script src="game.js?v=10"></script>
 <script src="page.js?v=2" defer></script>
 <script src="/game-feedback.js?v=1" defer></script>
 </body>

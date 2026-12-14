@@ -33,10 +33,13 @@
   function fmt(n) {
     n = Math.round(n);
     if (n < 1e12) return n.toLocaleString('en-US');
-    var u = [[1e15, ' quadrillion'], [1e12, ' trillion']];
+    if (n >= 1e300) return '10^300 (max!)';
+    if (n >= 1e21) { var e = Math.floor(Math.log10(n) + 1e-9), m = (n / Math.pow(10, e)).toFixed(2); return (m === '1.00' ? '' : m + ' x ') + '10^' + e; }
+    var u = [[1e18, ' quintillion'], [1e15, ' quadrillion'], [1e12, ' trillion']];
     for (var i = 0; i < u.length; i++) if (n >= u[i][0]) return (n / u[i][0]).toFixed(2) + u[i][1];
     return String(n);
   }
+  function gateLab(n) { return 'x' + (n === 1e6 ? '1M' : n === 1e12 ? '1T' : n === 1000 ? '1K' : n); }
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove('show'); }, 1800); }
 
   /* ---------------- sound (WebAudio, made only after a user tap) ---------------- */
@@ -214,7 +217,7 @@
   function loadSandbox() {
     G.mode = 'sandbox'; G.L = null; G.phase = 'run'; G.hint = false; G.sel = null;
     G.fixed = []; G.placed = [];
-    G.sim = new S.Sim(G.placed.slice(), { alloc: 14000, cap: 14000, recycle: G.recycle, seed: (Math.random() * 1e9) | 0, tmax: 1e9 });
+    G.sim = new S.Sim(G.placed.slice(), { alloc: 14000, cap: 14000, recycle: G.recycle, recycleMax: 1e300, seed: (Math.random() * 1e9) | 0, tmax: 1e9 });
     hideAll(); $('bHint').hidden = true; setNav(true);
     $('ttl').innerHTML = '<small>SANDBOX</small><span>No limits</span>';
     showTip('Build anything, then tap DROP');
@@ -258,17 +261,18 @@
 
   /* ---------------- tray ---------------- */
   function trayTypes() {
-    if (G.mode === 'sandbox') return [{ t: 'gate', n: 2 }, { t: 'gate', n: 3 }, { t: 'gate', n: 5 }, { t: 'gate', n: 10 }, { t: 'wall' }, { t: 'bump' }, { t: 'peg' }];
+    if (G.mode === 'sandbox') return [{ t: 'gate', n: 2 }, { t: 'gate', n: 3 }, { t: 'gate', n: 5 }, { t: 'gate', n: 10 }, { t: 'wall' }, { t: 'bump' }, { t: 'peg' },
+      { t: 'gate', n: 25 }, { t: 'gate', n: 100 }, { t: 'gate', n: 1000 }, { t: 'gate', n: 1e6 }, { t: 'gate', n: 1e12 }];
     var seen = {}, out = [];
     G.L.inv.forEach(function (d) { var k = invKey(d); if (!seen[k]) { seen[k] = 1; out.push({ t: d.t, n: d.n }); } });
     return out;
   }
   function chipInner(d) {
-    if (d.t === 'gate') return '<div class="gate" style="color:' + PAL[S.GATE_COL[d.n]] + '">x' + d.n + '</div>';
+    if (d.t === 'gate') return '<div class="gate" style="color:' + PAL[S.GATE_COL[d.n]] + '">' + gateLab(d.n) + '</div>';
     return '<div class="' + d.t + '"></div>';
   }
   function buildTray() {
-    var inv = $('inv'); inv.innerHTML = '';
+    var inv = $('inv'); inv.innerHTML = ''; inv.scrollLeft = 0; inv.classList.toggle('scroll', G.mode === 'sandbox');
     trayTypes().forEach(function (d) {
       var b = document.createElement('div'); b.className = 'chip'; b.dataset.t = d.t; if (d.n) b.dataset.n = d.n;
       b.setAttribute('role', 'button'); b.setAttribute('aria-label', d.t === 'gate' ? 'x' + d.n + ' gate' : d.t === 'bump' ? 'bumper' : d.t);
@@ -279,10 +283,21 @@
     if (G.mode === 'sandbox') {
       var t = document.createElement('div'); t.className = 'chip toggle' + (G.recycle ? ' on' : ''); t.id = 'tRecycle'; t.setAttribute('role', 'button');
       t.textContent = 'Recycle'; t.addEventListener('click', function () { G.recycle = !G.recycle; if (G.sim) G.sim.recycle = G.recycle; t.classList.toggle('on', G.recycle); });
-      inv.appendChild(t);
+      inv.insertBefore(t, inv.firstChild);
     }
-    refreshTray();
+    refreshTray(); trayEdges();
   }
+  /* 14 Dec (player: "You can't scroll in sandbox mode"): the sandbox tray swipes sideways; up = pick the piece up. Faded edges show there is more. */
+  function trayEdges() {
+    var v = $('inv'), m = v.scrollWidth - v.clientWidth;
+    v.classList.toggle('moreL', m > 4 && v.scrollLeft > 4); v.classList.toggle('moreR', m > 4 && v.scrollLeft < m - 4);
+  }
+  $('inv').addEventListener('scroll', trayEdges, { passive: true });
+  window.addEventListener('resize', trayEdges);
+  $('inv').addEventListener('wheel', function (e) {
+    var v = $('inv'); if (v.scrollWidth <= v.clientWidth + 4) return;
+    e.preventDefault(); v.scrollLeft += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  }, { passive: false });
   function refreshTray() {
     if (G.placed.length && G.mode === 'level') showTip('');
     var chips = $('inv').querySelectorAll('.chip[data-t]');
@@ -467,7 +482,7 @@
     syncSandboxItems(); refreshTray();
   }
   window.addEventListener('pointerup', endDrag);
-  window.addEventListener('pointercancel', function (e) { if (drag && drag.isNew) drag.over = true; endDrag(e); });
+  window.addEventListener('pointercancel', function (e) { if (drag && e.pointerId === drag.pid && drag.isNew) { drag = null; return; } /* the tray is being scrolled: no piece */ endDrag(e); });
 
   function rotate(it, deg) {
     if (it.t !== 'gate' && it.t !== 'wall') return;
@@ -508,7 +523,7 @@
   $('bClear').addEventListener('click', function () {
     Snd.init();
     if (G.mode === 'sandbox') {
-      if (G.sim && G.sim.n) { G.sim = new S.Sim(allItems(), { alloc: 14000, cap: G.sim.cap, recycle: G.recycle, seed: (Math.random() * 1e9) | 0, tmax: 1e9 }); toast('Balls cleared. Press again to clear pieces.'); }
+      if (G.sim && G.sim.n) { G.sim = new S.Sim(allItems(), { alloc: 14000, cap: G.sim.cap, recycle: G.recycle, recycleMax: 1e300, seed: (Math.random() * 1e9) | 0, tmax: 1e9 }); toast('Balls cleared. Press again to clear pieces.'); }
       else { G.placed = []; syncSandboxItems(); toast('Pieces cleared'); }
       refreshTray(); updateHud(true); return;
     }
@@ -749,10 +764,10 @@
       c.shadowBlur = 0; c.fillStyle = col;
       c.beginPath(); c.arc(-hl, 0, 5, 0, 7); c.arc(hl, 0, 5, 0, 7); c.fill();
       c.setTransform(1, 0, 0, 1, 0, 0); c.restore(); c.save(); if (ghost) c.globalAlpha = 0.5 * am; setWorld(c);
-      var fs = 32 + f * 6;
+      var fs = 32 + f * 6, lab = gateLab(it.n);
       c.font = '700 ' + fs + 'px InterB, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText('x' + it.n, it.cx, it.cy + 1);
-      c.fillStyle = f > 0.5 ? '#fff' : col; c.fillText('x' + it.n, it.cx, it.cy + 1);
+      c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(lab, it.cx, it.cy + 1);
+      c.fillStyle = f > 0.5 ? '#fff' : col; c.fillText(lab, it.cx, it.cy + 1);
     } else if (it.t === 'wall') {
       var ax = it.cx - it.ux * it.hl, ay = it.cy - it.uy * it.hl, bx = it.cx + it.ux * it.hl, by = it.cy + it.uy * it.hl;
       c.lineCap = 'round'; c.lineWidth = S.WALL_T * 2;
@@ -910,7 +925,7 @@
       var k = sim.evK[i], x = sim.evX[i], s = sim.evS[i];
       if (k === 1) {
         if (G.bursts.length < 24) G.bursts.push({ x: x, y: sim.evY[i], t: 0, col: PAL[S.GATE_COL[s] || 1] });
-        if (Snd.gate('mult', 55)) { var idx = { 2: 5, 3: 6, 4: 7, 5: 8, 10: 10 }[s] || 6; Snd.play('bell', idx, 0.24); if (Snd.gate('mult2', 140)) Snd.play('bell', idx + 2, 0.16, 0.06); }
+        if (Snd.gate('mult', 55)) { var idx = { 2: 5, 3: 6, 4: 7, 5: 8, 10: 10 }[s] || (s > 20 ? 11 : 6); Snd.play('bell', idx, 0.24); if (Snd.gate('mult2', 140)) Snd.play('bell', idx + 2, 0.16, 0.06); }
       } else if (k === 0 || k === 2) {
         if (bounces < 2 && Snd.gate('b', 38)) { bounces++; Snd.play('mar', 3 + Math.floor(x / W * 10), Math.min(0.42, 0.08 + s / 2000)); }
       } else if (k === 3) {

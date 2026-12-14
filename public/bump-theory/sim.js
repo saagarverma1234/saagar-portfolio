@@ -9,7 +9,8 @@
   var W = 720, H = 1280, DT = 1 / 120, G = 820, R = 7, MAXV = 1400, TMAX = 32;
   var CELL = 80, GC = Math.ceil(W / CELL), GR = Math.ceil(H / CELL), PAD = 24;
   var WALL_T = 7;                      // half thickness of a wall
-  var GATE_COL = { 2: 1, 3: 2, 4: 3, 5: 4, 10: 5, 20: 6 };
+  var GATE_COL = { 2: 1, 3: 2, 4: 3, 5: 4, 10: 5, 20: 6, 25: 6, 100: 7, 1000: 4, 1e6: 3, 1e12: 5 };
+  var CMAX = 1e300;                    // sandbox: biggest count we keep (the next gates would overflow a number)
 
   function rng(seed) {
     var a = seed >>> 0;
@@ -54,7 +55,7 @@
     this.still = new Float32Array(c); this.w = new Float64Array(c);
     this.mask = new Uint32Array(c); this.col = new Uint8Array(c); this.dead = new Uint8Array(c);
     this.n = 0; this.count = 0; this.exited = 0; this.destroyed = 0; this.drops = 0;
-    this.mults = 0; this.t = 0; this.steps = 0; this.recycle = !!opts.recycle;
+    this.mults = 0; this.t = 0; this.steps = 0; this.recycle = !!opts.recycle; this.recycleMax = opts.recycleMax || 1e15;
     this.tmax = opts.tmax || TMAX; this.rand = rng(opts.seed || 7);
     this.evN = 0; this.evK = new Uint8Array(64); this.evX = new Float32Array(64);
     this.evY = new Float32Array(64); this.evS = new Float32Array(64); this.evI = new Int16Array(64);
@@ -132,7 +133,7 @@
       else if (nx > W - R) { nx = W - R; if (vx > 0) { if (vx > 150) this.ev(0, nx, ny, vx, -1); vx = -vx * 0.75; } }
       if (ny < R) { ny = R; if (vy < 0) vy = -vy * 0.75; }
       if (ny > H + 3 * R) {
-        if (this.recycle && this.count < 1e15) {
+        if (this.recycle && this.count < this.recycleMax) {
           ny = R + 2; oy = ny; ox = nx; vy = 60; vx *= 0.6; M[i] = 0; teleport = true;
         } else {
           D[i] = 1; anyDead = true; this.exited += Wt[i]; continue;
@@ -153,9 +154,10 @@
           if (sAl > it.hl + 2 || sAl < -it.hl - 2) continue;
           // ---- multiply ----
           var N = it.n, wt = Wt[i], col = GATE_COL[N] || 1;
-          M[i] |= it.bit; this.count += wt * (N - 1); this.mults++;
+          M[i] |= it.bit; this.count = Math.min(CMAX, this.count + wt * (N - 1)); this.mults++;
           it.flash = 1; it.hits++;
-          var room = this.cap - this.n, kk = N - 1 < room ? N - 1 : (room > 0 ? room : 0);
+          var room = this.cap - this.n; if (N > 20 && room > 60) room = 60;   // mega gates: draw 60 new balls, the rest is weight
+          var kk = N - 1 < room ? N - 1 : (room > 0 ? room : 0);
           var outs = kk + 1, spd = Math.sqrt(vx * vx + vy * vy);
           if (spd < 260) spd = 260;
           var base = Math.atan2(vy, vx), spread = Math.min(10 + 3 * N, 30) * Math.PI / 180;
@@ -169,7 +171,7 @@
             if (j === pick) { vx = cvx; vy = cvy; pc = cj; }
             else this.add(nx, ny, cvx, cvy, wt, mk, cj);
           }
-          Wt[i] = wt * (N - kk); this.col[i] = pc;
+          Wt[i] = Math.min(CMAX, wt * (N - kk)); this.col[i] = pc;
           this.ev(1, nx, ny, N, k);
         } else if (t === 'wall') {
           var ax = it.cx - it.ux * it.hl, ay = it.cy - it.uy * it.hl, L = it.hl * 2;
