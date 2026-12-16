@@ -37,6 +37,7 @@ class QuietWorldsVotes
         'drive-in', 'endless-library', 'teddy-bear-hills', 'night-market', 'playground', 'observatory', 'sunken-city',
         'kaiju-bones', 'video-store', 'pawn-shop', 'sunbeam-orchard', 'teacup-sea', 'sleeping-giants', 'star-mailbox',
         'weather-shop', 'echo-canyon', 'hundred-floors', 'whisper-grass', 'sunset-city', 'crab-shore', 'worm-burrow',
+        'turtle-island', 'ring-runway', 'planet-workshop', 'pumpkin-parade',
     ];
 
     public function __construct(public MetronomeStats $stats) {}
