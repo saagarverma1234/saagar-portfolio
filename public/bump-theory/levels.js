@@ -223,6 +223,13 @@
   levels[24].missTip = 'Missed? Tilt the wall so the ball bounces off it the way light hits a mirror.';
   /* 13 Dec 2026: Lava maze (level 26) was won in only 24% of finishes. Simulated: without a wall after the ramp every run scores 0, so a lower star would not help; the tip names the missing piece. */
   levels[20].missTip = 'Missed? Tilt a wall like / past the ramp to bounce the ball back left.';
+  /* 16 Dec 2026: Ramp (level 4) won 59% of finishes in 7 days (48% today). Simulated: one gate in the ball's flight is easy,
+     the second gate is the miss; a second gate right after the first scores 5+ in 95-99% of layouts. The tip names it. */
+  levels[3].missTip = 'Missed? Put the second gate right after the first, where its 3 balls fly.';
+  /* Bumper (level 9) won 70% in 7 days (56% today). Simulated: a bumper beside the lava kicks balls in (5+ in 37% of layouts),
+     one under the middle of the stream splits them out past it (71%). First star 5 -> 4 balls, plus a tip. */
+  levels[7].stars = [4, 7, 9];
+  levels[7].missTip = 'Missed? Put the bumper under the middle of the falling balls, to split them past the lava.';
   var base = levels;
   levels = ORDER.map(function (i) { return base[i]; });
 
