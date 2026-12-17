@@ -392,10 +392,16 @@
   }
   // 29 Nov 2026: "Weights off" was finished by only 28% of players; after 20 s still stuck, one line says what to press
   var tryEl = null;
+  // 17 Dec 2026: still the 2 lowest finishes (Weights off 55.8%, Lift 20 off 54.6%): weights hint after 12 s, new lift hint after 12 s
+  var tryMsg = '';
   function tryHintCheck(t) {
     if (!tryEl) tryEl = $('tryHint'); if (!tryEl) return;
-    var on = !!(challenge && challenge.id === 'weights' && started && fx.weightsOn && !round.synced && t - round.t0 >= 20);
-    if (tryEl.hidden === on) { tryEl.hidden = !on; }
+    var stuck = !!(challenge && started && !round.synced && t - round.t0 >= 12), msg = '';
+    if (stuck && challenge.id === 'weights' && fx.weightsOn) msg = 'Try this: press <b>Remove weights</b>, then wait a few seconds.';
+    else if (stuck && challenge.id === 'lift' && !liftedIdx.length) msg = 'Try this: press <b>Lift 20 off</b>, then wait about 8 s.';
+    if (msg && msg !== tryMsg) tryEl.innerHTML = msg;
+    tryMsg = msg;
+    if (tryEl.hidden === !!msg) { tryEl.hidden = !msg; }
   }
   function clip(s, n) { var a = Array.from(s); return a.length > n ? a.slice(0, n - 1).join('').trim() + '…' : s; }
   function fmt(s) { return (Math.max(0, s)).toFixed(1); }
