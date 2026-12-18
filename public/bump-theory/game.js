@@ -92,13 +92,36 @@
     var r = stage.getBoundingClientRect();
     var dpr = Math.min(window.devicePixelRatio || 1, quality >= 2 ? 2 : quality === 1 ? 1.5 : 1);
     view.w = r.width; view.h = r.height; view.dpr = dpr;
-    view.s = Math.min(r.width / W, r.height / H);
-    view.ox = (r.width - W * view.s) / 2; view.oy = (r.height - H * view.s) / 2;
+    cam.fit = Math.min(r.width / W, r.height / H);
+    applyCam();
     cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
     cg.width = cv.width; cg.height = cv.height;
     if (gl) gl.viewport(0, 0, cg.width, cg.height);
-    $('hud').style.top = Math.round(view.oy + 4) + 'px';
+    $('hud').style.top = Math.round((r.height - H * cam.fit) / 2 + 4) + 'px';
   }
+  /* 18 Dec (player 13 Dec: "You can't scroll in sandbox mode"): the sandbox board zooms (wheel, pinch) and pans (two fingers, or one finger on empty board when zoomed).
+     Levels and the menu always use the plain fit view (z = 1). */
+  var cam = { fit: 1, z: 1, x: 0, y: 0 }, CAM_MAX = 4;
+  function applyCam() {
+    var sb = typeof G !== 'undefined' && G.mode === 'sandbox';
+    if (!sb) { cam.z = 1; cam.x = 0; cam.y = 0; }
+    var s = cam.fit * cam.z, cw = W * s, ch = H * s;
+    cam.x = cw <= view.w ? 0 : Math.max(view.w - cw, Math.min(0, cam.x));
+    cam.y = ch <= view.h ? 0 : Math.max(view.h - ch, Math.min(0, cam.y));
+    view.s = s;
+    view.ox = cw <= view.w ? (view.w - cw) / 2 : cam.x;
+    view.oy = ch <= view.h ? (view.h - ch) / 2 : cam.y;
+  }
+  /* zoom by factor f keeping the board point under client (cx, cy) fixed */
+  function zoomAt(cx, cy, f) {
+    var r = stage.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
+    var wx = (px - view.ox) / view.s, wy = (py - view.oy) / view.s;
+    cam.z = Math.max(1, Math.min(CAM_MAX, cam.z * f));
+    var s = cam.fit * cam.z;
+    cam.x = px - wx * s; cam.y = py - wy * s;
+    applyCam();
+  }
+  function resetCam() { cam.z = 1; cam.x = 0; cam.y = 0; applyCam(); }
   // in-app browsers (Instagram, Facebook) report 100vh taller than what is visible: size the app to the real viewport
   function setAppH() {
     var a = document.activeElement;
@@ -215,7 +238,7 @@
   }
   function loadDaily() { var L = BL.daily(today()); loadLevel(L.pos, L); }
   function loadSandbox() {
-    G.mode = 'sandbox'; G.L = null; G.phase = 'run'; G.hint = false; G.sel = null;
+    G.mode = 'sandbox'; G.L = null; G.phase = 'run'; G.hint = false; G.sel = null; resetCam();
     G.fixed = []; G.placed = [];
     G.sim = new S.Sim(G.placed.slice(), { alloc: 14000, cap: 14000, recycle: G.recycle, recycleMax: 1e300, seed: (Math.random() * 1e9) | 0, tmax: 1e9 });
     hideAll(); $('bHint').hidden = true; setNav(true);
@@ -225,7 +248,7 @@
     try { history.replaceState(null, '', '?sandbox=1'); } catch (e) { /* ignore */ }
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function hideAll() { $('menu').hidden = true; $('levels').hidden = true; $('result').hidden = true; $('modal').hidden = true; G.attract = null; $('tray').style.visibility = ''; }
+  function hideAll() { resetCam(); $('menu').hidden = true; $('levels').hidden = true; $('result').hidden = true; $('modal').hidden = true; G.attract = null; $('tray').style.visibility = ''; }
   function showTip(t) { var e = $('tip'); e.textContent = t; e.classList.toggle('hide', !t); $('hud').classList.toggle('tipping', !!t); }
   // header: "< Games" link on the menu, "<" back-to-menu button in a level or the sandbox
   function firstAction() { if (!(G.mode === 'level' && G.li === 0 && !G.placed.length)) showTip(''); }
@@ -506,10 +529,53 @@
     toast('No room left');
   }
   stage.addEventListener('wheel', function (e) {
+    if (G.mode === 'sandbox') {  /* sandbox: wheel / trackpad pinch zooms the board */
+      e.preventDefault();
+      var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      zoomAt(e.clientX, e.clientY, Math.exp(-Math.max(-120, Math.min(120, dy)) * (e.ctrlKey ? 0.01 : 0.0025)));
+      return;
+    }
     if (!editable()) return;
     var it = hitItem(toWorld(e.clientX, e.clientY)); if (!it) return;
     e.preventDefault(); rotate(it, e.deltaY > 0 ? 15 : -15);
   }, { passive: false });
+  /* sandbox touch camera: two fingers pinch-zoom and pan; one finger on empty board pans when zoomed */
+  var tp = {}, gest = null, pan1 = null;
+  function tpList() { return Object.keys(tp).map(function (k) { return tp[k]; }); }
+  function gestStart() {
+    var a = tpList(); if (a.length < 2) return;
+    var r = stage.getBoundingClientRect(), cx = (a[0].x + a[1].x) / 2 - r.left, cy = (a[0].y + a[1].y) / 2 - r.top;
+    gest = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, wx: (cx - view.ox) / view.s, wy: (cy - view.oy) / view.s };
+  }
+  stage.addEventListener('pointerdown', function (e) {
+    if (G.mode !== 'sandbox' || e.pointerType !== 'touch') return;
+    tp[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (Object.keys(tp).length >= 2) {
+      if (drag && !drag.isNew) { var d0 = drag; d0.it.x = d0.px; d0.it.y = d0.py; d0.it.ok = true; } /* second finger: the piece goes back, we zoom instead */
+      drag = null; pan1 = null; gestStart();
+    } else if (!drag && cam.z > 1) pan1 = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y };
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!tp[e.pointerId]) return;
+    tp[e.pointerId].x = e.clientX; tp[e.pointerId].y = e.clientY;
+    if (gest) {
+      var a = tpList(); if (a.length < 2) return;
+      var r = stage.getBoundingClientRect(), cx = (a[0].x + a[1].x) / 2 - r.left, cy = (a[0].y + a[1].y) / 2 - r.top;
+      var d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1;
+      cam.z = Math.max(1, Math.min(CAM_MAX, cam.z * d / gest.d)); gest.d = d;
+      var s = cam.fit * cam.z; cam.x = cx - gest.wx * s; cam.y = cy - gest.wy * s; applyCam();
+      e.preventDefault();
+    } else if (pan1 && pan1.id === e.pointerId && !drag) {
+      if (Math.hypot(e.clientX - pan1.x, e.clientY - pan1.y) > 4 || pan1.on) { pan1.on = true; cam.x = pan1.cx + e.clientX - pan1.x; cam.y = pan1.cy + e.clientY - pan1.y; applyCam(); }
+    }
+  }, { passive: false });
+  function tpEnd(e) {
+    if (!tp[e.pointerId]) return;
+    delete tp[e.pointerId]; if (pan1 && pan1.id === e.pointerId) pan1 = null;
+    if (Object.keys(tp).length < 2) gest = null; else gestStart();
+  }
+  window.addEventListener('pointerup', tpEnd); window.addEventListener('pointercancel', tpEnd);
+  ['gesturestart', 'gesturechange'].forEach(function (n) { stage.addEventListener(n, function (e) { e.preventDefault(); }); }); /* iOS Safari page pinch */
   window.addEventListener('keydown', function (e) {
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     if (e.key === ' ' && G.mode !== 'menu' && $('levels').hidden && $('modal').hidden) { e.preventDefault(); if (G.phase === 'result') return; drop(); }
@@ -797,7 +863,7 @@
   // arena: soft lit floor, faint dot grid, glowing side rails (the real walls at x = 0 and x = W), no hard box
   var arenaBg = null, arenaKey = '';
   function drawArena(c) {
-    var key = view.w + 'x' + view.h + '@' + view.dpr;
+    var key = view.w + 'x' + view.h + '@' + view.dpr + ':' + view.s.toFixed(3) + ',' + Math.round(view.ox) + ',' + Math.round(view.oy);
     if (key !== arenaKey || !arenaBg) {
       arenaKey = key; arenaBg = document.createElement('canvas'); arenaBg.width = cv.width; arenaBg.height = cv.height;
       var b = arenaBg.getContext('2d'), k = view.dpr * view.s;
