@@ -19,6 +19,8 @@
         <Link href="/#contact">Contact</Link>
         <Link href="/projects">Projects</Link>
         <Link href="/certifications">Certifications</Link>
+        <a href="/games">Games</a>
+        <a href="/articles">Articles</a>
       </div>
 
       <!-- Theme Toggle & Mobile Menu -->
@@ -43,6 +45,8 @@
       <Link href="/#contact" @click="menuOpen = false">Contact</Link>
       <Link href="/projects" @click="menuOpen = false">Projects</Link>
       <Link href="/certifications" @click="menuOpen = false">Certifications</Link>
+      <a href="/games">Games</a>
+      <a href="/articles">Articles</a>
     </div>
   </nav>
 </template>
@@ -219,7 +223,7 @@ export default {
   background-color: var(--muted);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1080px) {
   .desktop-only {
     display: none;
   }

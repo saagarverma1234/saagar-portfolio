@@ -55,7 +55,9 @@ a:hover { text-decoration-color: currentColor; }
 .top nav a[aria-current="page"] { color: var(--text); background: var(--panel2); }
 .top nav a.nav-admin { color: #111; background: #ffd21f; margin-left: 4px; }
 @media (max-width: 439px) { .brand span { display: none; } }
-@media (max-width: 340px) { .top nav a { padding: 0 9px; } }
+@media (max-width: 439px) { .top nav a { padding: 0 10px; } }
+@media (max-width: 399px) { .top nav a.nav-wide { display: none; } }
+@media (max-width: 340px) { .top nav a { padding: 0 8px; } }
 
 /* reading pages */
 main { padding-top: 26px; padding-bottom: 40px; }
@@ -115,8 +117,9 @@ code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: va
     <a class="brand" href="/" aria-label="Saagar Verma, home"><img src="/images/logo.svg" alt="" width="32" height="32"><span>Saagar Verma</span></a>
     <nav aria-label="Site">
       <a href="/games" @if(request()->is('games')) aria-current="page" @endif>Games</a>
+      <a href="/articles" @if(request()->is('articles*')) aria-current="page" @endif>Articles</a>
       <a href="/about" @if(request()->is('about')) aria-current="page" @endif>About</a>
-      <a href="/contact" @if(request()->is('contact')) aria-current="page" @endif>Contact</a>
+      <a href="/contact" class="nav-wide" @if(request()->is('contact')) aria-current="page" @endif>Contact</a>
       @php($siteAdmin = rescue(fn () => app(\App\Http\Controllers\Metronomes\AdminController::class)->isAuthenticated(request()), false, false))
       @if($siteAdmin)<a href="/admin" class="nav-admin">Admin</a>@endif
     </nav>

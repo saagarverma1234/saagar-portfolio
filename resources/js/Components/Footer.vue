@@ -38,6 +38,7 @@
               <Link href="/certifications">Certifications</Link>
             </li>
             <li><a href="/games">Games</a></li>
+            <li><a href="/articles">Articles</a></li>
             <li><a href="/about">About</a></li>
           </ul>
         </div>
