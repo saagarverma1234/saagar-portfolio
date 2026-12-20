@@ -356,6 +356,9 @@ footer nav.site a { color: var(--muted); }
       <li><strong>Score.</strong> Reach the level's target for one star; two and three stars need more balls. Earning a star unlocks the next level. Stuck? The Hint button shows ghost outlines of one good layout.</li>
     </ol>
 
+    <h3>Controls</h3>
+    <p>On a phone everything is touch: drag to place and move, tap to turn, drag back to the tray to remove. On a computer you can use the mouse the same way, plus the keyboard: <strong>space</strong> drops the ball, <strong>R</strong> turns the selected piece by 15 degrees, and <strong>Delete</strong> or <strong>Backspace</strong> removes it.</p>
+
     <h3>The pieces</h3>
     <ul>
       <li><strong>Multiplier gates (x2, x3, x4, x5, x10):</strong> a ball that crosses a xN gate becomes N balls, fanned out in a spray. A ball, and every ball split from it, can use each gate only once, so a ball bouncing back up through the same gate will not multiply again.</li>
@@ -380,6 +383,10 @@ footer nav.site a { color: var(--muted); }
       <li><strong>Keep lava losses small.</strong> One ball lost after a x10 costs 1, but one lost before it costs 10. Protect the stream most at the top.</li>
     </ul>
 
+    <h3>How the 36 levels are grouped</h3>
+    <p>The first levels (<strong>First gate</strong>, <strong>Stack</strong>, <strong>High five</strong>, <strong>Ramp</strong>, <strong>Tap to turn</strong>) teach one idea each: placing a gate, stacking gates so every split ball splits again, sliding gates along a rail, following a rolling ball and turning a gate upright. <strong>Funnel</strong>, <strong>Plinko</strong>, <strong>Bumper</strong> and <strong>Lava floor</strong> add the pieces that steer, scatter and destroy balls. From <strong>Times ten</strong> onwards the targets jump into the thousands and moving pieces arrive (<strong>Mover</strong>, <strong>Spinner</strong>, <strong>Moving pair</strong>), while <strong>Needle</strong> has tiny gates that only a funnelled stream can hit and <strong>Hot lanes</strong> makes you thread the stream between lava. The last group is built around reflection and timing, ending with <strong>One hundred thousand</strong>.</p>
+    <p>If a level feels impossible, it usually needs one of three things: a funnel before the big gate, a gate turned to match the stream, or the big gate moved lower. The full method is in <a href="/articles/1-ball-to-10000-strategy-guide">the strategy guide</a>.</p>
+
     <h3>Mirrors, closing walls and the daily challenge</h3>
     <p>The newer levels borrow from Bump Theory's most-watched Shorts. Fixed walls act like mirrors: a ball bounces off at the same angle it came in, just like light in a mirror, so a ring of walls (the <strong>Mirror box</strong>) keeps balls bouncing around inside it. Some walls slide together and apart (<strong>Closing walls</strong>, <strong>Crusher</strong>), some grow and shrink (<strong>Growing wall</strong>, <strong>Shrinking gap</strong>), and one x10 gate pulses between thin and wide (<strong>Shrinking gate</strong>). Their motion is the same every time, so timing is part of the puzzle. The finale, <strong>One hundred thousand</strong>, adds x20 gates.</p>
     <p>The <strong>Daily challenge</strong> is one puzzle a day, the same for everyone (it changes at midnight UTC). It is a level from the game, flipped left to right, with its own targets. Beat it on back-to-back days to build a streak, then share your score card.</p>
@@ -393,7 +400,9 @@ footer nav.site a { color: var(--muted); }
     <p><strong>Is every level possible?</strong> Yes. Each of the 36 levels (and every daily) was checked by a solver that found a layout reaching the three-star target, and the Hint button shows one good layout. Lose a level three times and the hint turns on by itself.</p>
     <p><strong>Where is my progress saved?</strong> In your browser only (local storage). Clearing this site's data resets your stars. Your progress is never sent to a server; we only count anonymous plays (no cookies, no names). See the <a href="/privacy">privacy policy</a>.</p>
     <p><strong>Is it free?</strong> Yes, with no download or account. Ads below the game help pay for it.</p>
-    <p>Read more: <a href="/articles/maths-of-1-ball-to-10000">The maths of 1 ball becoming 10,000</a> and <a href="/articles/how-bump-theory-simulations-are-made">how Bump Theory simulations are made</a>.</p>
+    <h3>The science behind it</h3>
+    <p>Three ideas do most of the work in this game. Multiplying gates give exponential growth, which is why the count races from hundreds to tens of thousands in a few steps. Fixed walls obey the law of reflection, angle in equals angle out, which is what makes the mirror levels predictable. And the simulation moves in small, fixed time steps (120 a second) with a speed limit on every ball, so nothing runs away and the same layout gives the same result every time.</p>
+    <p>Read more: <a href="/articles/1-ball-to-10000-strategy-guide">1 Ball to 10,000: a strategy guide for three stars</a>, <a href="/articles/maths-of-1-ball-to-10000">the maths of 1 ball becoming 10,000</a>, <a href="/articles/why-doubling-surprises-us">why doubling always surprises us</a>, <a href="/articles/angle-in-angle-out-mirror-geometry">the geometry of mirrors and bouncing balls</a>, <a href="/articles/why-simulated-balls-gain-energy">why simulated balls sometimes gain energy</a> and <a href="/articles/how-bump-theory-simulations-are-made">how Bump Theory simulations are made</a>.</p>
   </article>
   <footer>
     <div class="links">

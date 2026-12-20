@@ -218,6 +218,9 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 
 .guide-body li { margin-bottom: 6px; }
 .guide-body strong { color: var(--text); font-weight: 600; }
 .guide-body a { color: var(--gold); }
+.guide-body ol { margin: 0 0 12px; padding-left: 20px; }
+.guide-body h2:not(:first-child) { margin-top: 30px; }
+.guide-body kbd { font: 700 12px/1 InterB, system-ui, sans-serif; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px; }
 
 /* ad slot: its own block below the game, never over the controls */
 .ad-wrap { max-width: 760px; margin: 14px auto 0; padding: 0 12px; }
@@ -608,13 +611,45 @@ body.og .timer { display: none; }
   </div>
 
   <div class="sec">
-    <details class="fold guide" id="how-it-works">
+    <details class="fold guide" id="how-it-works" open>
       <summary>
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span>
-        <span class="tx"><b>How it works</b><small>Why metronomes fall into sync: the real physics</small></span>
+        <span class="tx"><b>How to play and how it works</b><small>Controls, challenges, tips and the real physics</small></span>
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </summary>
       <div class="guide-body">
+        <h2>How to play the Metronome Sync Game</h2>
+        <p>The game puts up to 100 metronomes on one light board that can roll left and right. Press Play and they start ticking at random. Your job depends on the mode: in free play you can simply watch them fall into step, and in the challenges you try to get everyone in step as fast as possible, or with as few moves as possible.</p>
+        <ol>
+          <li><strong>Watch the IN STEP number.</strong> It shows how closely the metronomes agree, from 0% (scattered) to 100% (all together). When it holds at 100% for half a second you see your time.</li>
+          <li><strong>Use the buttons under the board.</strong> Nudge, Shake, Flip, Add big one, Add weights and Lift 20 off each change the physics in a different way (explained below).</li>
+          <li><strong>Tap a single metronome</strong> to flip just that one. Use the minus and plus buttons to choose how many the Flip button reverses at once.</li>
+          <li><strong>Change the set-up</strong> with the sliders: how many metronomes (1 to 100), their speed (120 to 240 ticks a minute) and how they start (random, 2 teams or 3 teams).</li>
+        </ol>
+
+        <h3>Controls</h3>
+        <p>On a phone, tap the buttons and the metronomes. On a computer you can also use the keyboard: <kbd>N</kbd> nudge, <kbd>S</kbd> shake, <kbd>F</kbd> flip, <kbd>B</kbd> big one, <kbd>W</kbd> weights, <kbd>L</kbd> lift, <kbd>R</kbd> restart and <kbd>M</kbd> sound. The menu button on the board opens the daily puzzle, the level maker and the challenges.</p>
+
+        <h3>The challenges</h3>
+        <ul>
+          <li><strong>Can 100 sync?</strong> A random start. Waiting works, but a well-timed nudge or the motor can speed things up.</li>
+          <li><strong>50 vs 50.</strong> Two teams exactly half a swing apart. Left alone the tie breaks in about 15 seconds; flip a few metronomes of one colour to beat that.</li>
+          <li><strong>Break the 3-way tie.</strong> Three teams a third of a swing apart never sync on their own. The score is the number of flips, so fewer is better.</li>
+          <li><strong>Shake at 229.</strong> The motor rocks the board faster than the metronomes tick. Watch which beat the crowd ends up on.</li>
+          <li><strong>Weights off.</strong> A loaded board is too heavy to move, so nothing syncs until you take the weights off.</li>
+          <li><strong>Lift 20 off</strong> and <strong>Add 1 big one</strong> start from the 3-way tie and show two other ways to break its symmetry.</li>
+        </ul>
+        <p>There is also a <strong>Daily</strong> puzzle, the same for everyone each day, and <strong>Create level</strong>, which lets you design a puzzle and share it as a link.</p>
+
+        <h3>Tips</h3>
+        <ul>
+          <li><strong>Break symmetry, don't add force.</strong> Ties hold because the teams' pushes on the board cancel. Changing one team, even slightly, is more effective than shoving the whole board.</li>
+          <li><strong>Flip the smallest group.</strong> In a two-team tie, flipping a few metronomes from one side is enough to tip the balance; the board does the rest.</li>
+          <li><strong>Give it a moment.</strong> After any action, the coupling needs a few swings to work. Acting again too soon can undo your progress.</li>
+          <li><strong>A light board syncs faster.</strong> If nothing is happening, check whether weights are on.</li>
+        </ul>
+        <p>For a full walkthrough of every challenge, read <a href="/articles/metronome-sync-game-guide">How to beat every challenge in the Metronome Sync Game</a>.</p>
+
         <h2>How it works: why metronomes fall into sync</h2>
         <p>Put a group of metronomes on a board that can roll, start them at random, and within a minute or two they all tick together. This game runs the same equations as the Chaos to Order videos: nothing is scripted.</p>
 
@@ -650,7 +685,7 @@ body.og .timer { display: none; }
 
         <h3>Is it exactly real?</h3>
         <p>The equations are the published model, solved with the 4th-order Runge-Kutta method in small time steps, using realistic masses and lengths. Only the drawing is exaggerated: the board's sway is shown at twice its real size so you can see it. You can try the same experiment at home with a few metronomes on a light board resting on two drink cans.</p>
-        <p>Read more: <a href="/articles/why-metronomes-sync">Why do metronomes sync on a moving board?</a></p>
+        <p>Read more: <a href="/articles/why-metronomes-sync">Why do metronomes sync on a moving board?</a>, <a href="/articles/resonance-small-pushes">Resonance: how small pushes at the right time add up</a>, <a href="/articles/how-likely-is-a-perfect-tie">How likely is a perfect tie?</a> and <a href="/articles/euler-verlet-and-rk4">Euler, Verlet and RK4: how simulations move time forward</a>.</p>
       </div>
     </details>
   </div>
