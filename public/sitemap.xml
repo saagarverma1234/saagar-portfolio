@@ -19,7 +19,7 @@
 
     <url>
         <loc>https://saagarverma.com/games</loc>
-        <lastmod>2026-11-13</lastmod>
+        <lastmod>2026-12-20</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
     </url>
@@ -43,25 +43,25 @@
     </url>
     <url>
         <loc>https://saagarverma.com/metronomes/</loc>
-        <lastmod>2026-11-15</lastmod>
+        <lastmod>2026-12-20</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://saagarverma.com/bump-theory/</loc>
-        <lastmod>2026-11-15</lastmod>
+        <lastmod>2026-12-20</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://saagarverma.com/swipe-theory/</loc>
-        <lastmod>2026-11-15</lastmod>
+        <lastmod>2026-12-20</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://saagarverma.com/quiet-worlds/</loc>
-        <lastmod>2026-11-13</lastmod>
+        <lastmod>2026-12-20</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
@@ -69,7 +69,7 @@
     <!-- Articles -->
     <url>
         <loc>https://saagarverma.com/articles</loc>
-        <lastmod>2026-11-13</lastmod>
+        <lastmod>2026-12-20</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
@@ -94,6 +94,102 @@
     <url>
         <loc>https://saagarverma.com/articles/can-a-planet-really-be-safe</loc>
         <lastmod>2026-11-13</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/metronome-sync-game-guide</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/1-ball-to-10000-strategy-guide</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/protect-pumpkin-guide</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/choose-your-planet-guide</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/pendulum-waves-explained</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/why-doubling-surprises-us</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/chaos-order-and-emergence</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/why-simulated-balls-gain-energy</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/euler-verlet-and-rk4</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/how-fast-is-reaction-time</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/why-satisfying-videos-feel-satisfying</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/angle-in-angle-out-mirror-geometry</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/how-likely-is-a-perfect-tie</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/how-flocks-are-simulated</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/how-your-brain-finds-the-beat</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saagarverma.com/articles/resonance-small-pushes</loc>
+        <lastmod>2026-12-20</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
     </url>
