@@ -230,6 +230,10 @@
      one under the middle of the stream splits them out past it (71%). First star 5 -> 4 balls, plus a tip. */
   levels[7].stars = [4, 7, 9];
   levels[7].missTip = 'Missed? Put the bumper under the middle of the falling balls, to split them past the lava.';
+  /* 22 Dec 2026: level 10 (Funnel) won 37% and level 11 (Lava floor) 33% of finishes (level 9: fine). Simulated with player-like
+     random layouts: first star 8 -> 5 balls lifts Funnel from ~25% to ~57%, 6 -> 4 lifts Lava floor from ~35% to ~55%. 2 and 3 stars unchanged. */
+  levels[5].stars = [5, 16, 22];
+  levels[8].stars = [4, 13, 20];
   var base = levels;
   levels = ORDER.map(function (i) { return base[i]; });
 
