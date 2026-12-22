@@ -295,7 +295,7 @@
     return '<div class="' + d.t + '"></div>';
   }
   function buildTray() {
-    var inv = $('inv'); inv.innerHTML = ''; inv.scrollLeft = 0; inv.classList.toggle('scroll', G.mode === 'sandbox');
+    var inv = $('inv'); inv.innerHTML = ''; inv.scrollLeft = 0; inv.classList.toggle('scroll', G.mode === 'sandbox'); $('tray').classList.toggle('pg', G.mode === 'sandbox');
     trayTypes().forEach(function (d) {
       var b = document.createElement('div'); b.className = 'chip'; b.dataset.t = d.t; if (d.n) b.dataset.n = d.n;
       b.setAttribute('role', 'button'); b.setAttribute('aria-label', d.t === 'gate' ? 'x' + d.n + ' gate' : d.t === 'bump' ? 'bumper' : d.t);
