@@ -234,6 +234,13 @@
      random layouts: first star 8 -> 5 balls lifts Funnel from ~25% to ~57%, 6 -> 4 lifts Lava floor from ~35% to ~55%. 2 and 3 stars unchanged. */
   levels[5].stars = [5, 16, 22];
   levels[8].stars = [4, 13, 20];
+  /* 23 Dec 2026: Lava maze (level 26) still won only 19% of finishes in 7 days (62 finished, 12 won; 23 players reached it, only 9
+     reached level 27), even with the 13 Dec tip. A lower star can't help (runs either bounce back left or all land in the lava).
+     Fix: the bounce wall after the ramp is now part of the level, where the hint put it. The player keeps all 7 pieces for the gates.
+     Simulated from the hint layout with player-like jitter, tuned to today's 19%: ~19% -> ~70% won. Stars and best (131) unchanged. */
+  levels[20].fixed = levels[20].fixed.concat([{ t: 'wall', x: 373, y: 377, a: 135, len: 170 }]);
+  levels[20].sol = levels[20].sol.slice(1);
+  levels[20].missTip = 'Missed? Stack the gates on the left, where the wall bounces the ball, with a wall under them.';
   var base = levels;
   levels = ORDER.map(function (i) { return base[i]; });
 
