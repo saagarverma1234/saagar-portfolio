@@ -241,6 +241,13 @@
   levels[20].fixed = levels[20].fixed.concat([{ t: 'wall', x: 373, y: 377, a: 135, len: 170 }]);
   levels[20].sol = levels[20].sol.slice(1);
   levels[20].missTip = 'Missed? Stack the gates on the left, where the wall bounces the ball, with a wall under them.';
+  /* 24 Dec 2026: Moving pair (level 24) won 39% of finishes in 7 days (90 finished, 35 won), the lowest of the levels with enough plays.
+     Simulated with player-like jitter around the hint layout (tuned to today's 39%): most misses leave the x5 gate beside the ball;
+     with it right under the ball, 94-100% of layouts win. Moving gates 150 -> 180 wide and first star 31 -> 20: ~41% -> ~59% won
+     (the tip comes on top). Hint layout now scores 176 (3 stars). 2 and 3 stars unchanged. */
+  levels[19].fixed.forEach(function (it) { if (it.t === 'gate' && it.move) it.w = 180; });
+  levels[19].stars = [20, 70, 110];
+  levels[19].missTip = 'Missed? Put the x5 gate right under the ball, so all 5 balls reach the moving gates.';
   var base = levels;
   levels = ORDER.map(function (i) { return base[i]; });
 
